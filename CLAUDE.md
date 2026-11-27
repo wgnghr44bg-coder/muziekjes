@@ -15,11 +15,6 @@ Zie README.md voor wat de app doet en hoe hij werkt. De gebruiker spreekt Nederl
 - Video → tekst en Naar MP3 werken met YouTube én TikTok. TikTok heeft `yt-dlp[curl-cffi]` nodig
   (anders blokkeert TikTok). Opbouw/samenvatting via lokale Ollama `qwen3:14b`.
 - Op de iPhone kan een website niet op de achtergrond opnemen; pc-opname (loopback) wel.
-- Logo: `docs/logo/` (oranje vlak, witte noot met geluidsgolven). De app zet het via `head=` als
-  iPhone-icoon, anders toont iOS het Gradio-logo.
-- `start.bat` → `starter.py` → `app.py`. De app herstart elke 3 dagen om 4 uur 's nachts zelf
-  (exitcode 3) voor een verse gradio.live-link. `start.bat` staat bewust tussen haakjes: git kan
-  hem bijwerken terwijl hij draait.
 
 ## Praktisch
 - Bestanden schrijven/lezen vanuit Windows PowerShell 5.1: altijd UTF-8 opgeven (anders raken é, → en emoji stuk).
