@@ -486,16 +486,41 @@ def publiceer_link(url: str):
     git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True)
     git("add", "docs/index.html")
     git("commit", "-m", "Nieuwe link naar de app")
+    if git("pull", "--rebase", "--autostash").returncode != 0:  # eerst GitHub ophalen, anders mislukt push
+        git("rebase", "--abort")
     r = git("push")
     print("GitHub Pages bijgewerkt." if r.returncode == 0 else f"Push mislukt: {r.stderr}")
 
 
+VERNIEUW_NA = 3 * 24 * 3600  # gradio.live-links verlopen na ongeveer een week
+VERNIEUW_UUR = 4             # 's nachts herstarten, dan stoort het niemand
+
+
+def wacht_op_vernieuwen():
+    """Blijf draaien; na 3 dagen (om 4 uur 's nachts) stoppen met code 3.
+    start.bat start de app dan meteen opnieuw, met een nieuwe link op de site."""
+    begin = time.time()
+    while True:
+        time.sleep(600)
+        if time.time() - begin >= VERNIEUW_NA and time.localtime().tm_hour == VERNIEUW_UUR:
+            print("  Link vernieuwen: app herstart...")
+            try:
+                app.close()
+            finally:
+                os._exit(3)
+
+
 if __name__ == "__main__":
+    import sys
+    herstart = "--herstart" in sys.argv  # automatische herstart: geen browser openen
     print(f"\n  Wachtwoord voor de app: {WACHTWOORD}\n")
     _, lokaal, openbaar = app.queue().launch(
-        share=True, inbrowser=True, prevent_thread_lock=True, max_file_size="200mb",
+        share=True, inbrowser=not herstart, prevent_thread_lock=True, max_file_size="200mb",
         favicon_path=str(Path(__file__).parent / "docs" / "logo" / "favicon-32.png"))
     if openbaar:
         print(f"  Openbare link: {openbaar}")
         publiceer_link(openbaar)
-    app.block_thread()
+    try:
+        wacht_op_vernieuwen()
+    except KeyboardInterrupt:
+        pass
